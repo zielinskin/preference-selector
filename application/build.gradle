@@ -1,9 +1,6 @@
 apply plugin: 'org.springframework.boot'
 
 dependencies {
-    implementation project(":cross-instance")
-    implementation project(":school")
-    implementation project(":restaurant")
     implementation project(":preferences")
 
     // OPTIONAL: add in kafka message topics

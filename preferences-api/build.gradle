@@ -4,5 +4,5 @@ plugins {
 
 dependencies {
     api project(":common")
-    api project(":school-api")
+    api 'jakarta.validation:jakarta.validation-api'
 }

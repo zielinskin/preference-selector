@@ -1,14 +1,7 @@
-rootProject.name = 'spring-boot-e2e-example'
+rootProject.name = 'preference-selector'
 include 'common'
-include 'school'
-include 'restaurant'
-include 'cross-instance'
 include 'application'
 include 'security'
 
-
-include 'school-api'
-include 'restaurant-api'
 include 'preferences'
 include 'preferences-api'
-include 'kafka'

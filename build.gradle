@@ -2,7 +2,7 @@ plugins {
     id 'org.springframework.boot' version '3.5.0' apply false
 }
 
-group 'zielinskin.spring-boot-e2e-example'
+group 'zielinskin.preference-selector'
 
 version '1.0'
 

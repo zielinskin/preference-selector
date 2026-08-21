@@ -4,8 +4,6 @@ plugins {
 
 dependencies {
     api project(":common")
-    api project(":restaurant-api")
-    api project(":school-api")
     api project(":preferences-api")
 
     //spring data
