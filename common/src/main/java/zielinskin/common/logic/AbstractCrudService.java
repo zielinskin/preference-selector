@@ -4,6 +4,7 @@ package zielinskin.common.logic;
 import jakarta.transaction.Transactional;
 import org.springframework.data.repository.CrudRepository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -42,5 +43,11 @@ public abstract class AbstractCrudService<E, V, ID, R extends CrudRepository<E, 
     public Optional<V> get(ID id) {
         return repository.findById(id)
                 .map(mapper::mapToView);
+    }
+
+    public List<V> findByIds(Collection<ID> ids) {
+        return StreamSupport.stream(repository.findAllById(ids).spliterator(), false)
+                .map(mapper::mapToView)
+                .toList();
     }
 }
