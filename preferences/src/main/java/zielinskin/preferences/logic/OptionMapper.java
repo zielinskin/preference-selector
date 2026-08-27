@@ -7,6 +7,7 @@ import org.mapstruct.ReportingPolicy;
 import zielinskin.common.logic.BiMapper;
 import zielinskin.preferences.api.Option;
 import zielinskin.preferences.data.OptionEntity;
+import zielinskin.preferences.data.OptionTypeEntity;
 
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,
@@ -14,9 +15,17 @@ import zielinskin.preferences.data.OptionEntity;
 )
 public interface OptionMapper extends BiMapper<Option, OptionEntity> {
     @Override
+    @Mapping(target = "optionTypeId", source = "optionType.id")
     Option mapToView(OptionEntity entity);
 
     @Override
     @Mapping(target = "preferences", ignore = true)
+    @Mapping(target = "optionType", source = "optionTypeId")
     OptionEntity mapToEntity(Option option);
+
+    default OptionTypeEntity mapOptionTypeId(Integer optionTypeId) {
+        OptionTypeEntity optionType = new OptionTypeEntity();
+        optionType.setId(optionTypeId);
+        return optionType;
+    }
 }

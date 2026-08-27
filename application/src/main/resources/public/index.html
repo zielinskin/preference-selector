@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101714">
+    <title>Common Ground</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="#select" aria-label="Common Ground home">
+        <span class="brand-mark" aria-hidden="true">CG</span>
+        <span>Common Ground</span>
+    </a>
+    <nav aria-label="Primary navigation">
+        <button class="nav-link active" data-view="select">Make a choice</button>
+        <button class="nav-link" data-view="preferences">Preferences</button>
+        <button class="nav-link" data-view="manage">People &amp; options</button>
+        <button class="nav-link" data-view="history">History</button>
+    </nav>
+    <a class="api-link" href="/api" target="_blank" rel="noreferrer">API docs ↗</a>
+</header>
+
+<main>
+    <section class="view active" id="select-view">
+        <div class="hero">
+            <p class="eyebrow">Preference selector</p>
+            <h1>Find the choice<br>everyone can enjoy.</h1>
+            <p class="lede">Bring together individual tastes, must-haves, and recent picks to make a fair group decision.</p>
+        </div>
+
+        <div class="selection-layout">
+            <form id="selection-form" class="panel selection-panel">
+                <div class="step-heading"><span>01</span><div><h2>Who’s deciding?</h2><p>Select everyone joining this decision.</p></div></div>
+                <div id="participant-list" class="participant-grid"></div>
+
+                <div class="divider"></div>
+                <div class="step-heading"><span>02</span><div><h2>What kind of choice?</h2><p>Choose an option type, such as Restaurants or Shoes.</p></div></div>
+                <div id="type-list" class="type-grid"></div>
+
+                <button class="primary-button select-button" type="submit">
+                    <span>Find our common ground</span><span aria-hidden="true">→</span>
+                </button>
+            </form>
+
+            <aside class="panel result-panel" id="result-panel">
+                <p class="eyebrow">Your result</p>
+                <div id="result-empty" class="result-empty">
+                    <div class="result-orbit" aria-hidden="true"><span>?</span></div>
+                    <h2>Ready when you are.</h2>
+                    <p>Choose the people and option type, then let the selector balance preference, necessity, and fatigue.</p>
+                </div>
+                <div id="result-content" class="result-content hidden">
+                    <p class="result-kicker">The group should choose</p>
+                    <h2 id="result-name"></h2>
+                    <div class="result-meta"><span id="result-type"></span><span id="result-date"></span></div>
+                    <p id="result-people" class="result-people"></p>
+                    <button type="button" class="secondary-button" id="choose-again">Choose again</button>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section class="view" id="preferences-view">
+        <div class="page-heading"><div><p class="eyebrow">Fine-tune the outcome</p><h1>Preferences</h1></div><p>Score how much each person likes an option. Marking one necessary limits their group choices to shared must-haves.</p></div>
+        <form id="preference-form" class="panel form-strip">
+            <input type="hidden" id="preference-id">
+            <label>Person<select id="preference-user" required></select></label>
+            <label>Option<select id="preference-option" required></select></label>
+            <label>Score <span class="field-hint">0–10</span><input id="preference-value" type="number" min="0" max="10" value="5" required></label>
+            <label class="check-label"><input id="preference-necessary" type="checkbox"><span>Must-have</span></label>
+            <button class="primary-button compact" type="submit">Save preference</button>
+            <button class="text-button hidden" id="cancel-preference" type="button">Cancel</button>
+        </form>
+        <div class="panel table-panel"><div class="table-toolbar"><h2>Everyone’s ratings</h2><span id="preference-count" class="count"></span></div><div class="table-wrap"><table><thead><tr><th>Person</th><th>Option</th><th>Type</th><th>Score</th><th>Required</th><th></th></tr></thead><tbody id="preference-rows"></tbody></table></div></div>
+    </section>
+
+    <section class="view" id="manage-view">
+        <div class="page-heading"><div><p class="eyebrow">Set the table</p><h1>People &amp; options</h1></div><p>Add option types first, then organize each possible choice under one of them.</p></div>
+        <div class="manage-grid">
+            <div class="panel resource-panel">
+                <div class="resource-heading"><div><p class="eyebrow">People</p><h2>Your group</h2></div><span id="user-count" class="count"></span></div>
+                <form id="user-form" class="inline-form"><input type="hidden" id="user-id"><label class="sr-only" for="user-name">Person name</label><input id="user-name" placeholder="Add a person…" maxlength="80" required><button type="submit" aria-label="Save person">+</button></form>
+                <div id="user-list" class="resource-list"></div>
+            </div>
+            <div class="panel resource-panel">
+                <div class="resource-heading"><div><p class="eyebrow">Option types</p><h2>Categories</h2></div><span id="option-type-count" class="count"></span></div>
+                <form id="option-type-form" class="inline-form"><input type="hidden" id="option-type-id"><label class="sr-only" for="option-type-name">Option type name</label><input id="option-type-name" placeholder="Restaurants, Shoes…" maxlength="80" required><button type="submit" aria-label="Save option type">+</button></form>
+                <div id="option-type-list" class="resource-list"></div>
+            </div>
+            <div class="panel resource-panel">
+                <div class="resource-heading"><div><p class="eyebrow">Options</p><h2>Possible choices</h2></div><span id="option-count" class="count"></span></div>
+                <form id="option-form" class="inline-form option-form"><input type="hidden" id="option-id"><label class="sr-only" for="option-name">Option name</label><input id="option-name" placeholder="Add an option…" maxlength="100" required><label class="sr-only" for="option-type">Option type</label><select id="option-type" required><option value="">Choose a type</option></select><button type="submit" aria-label="Save option">+</button></form>
+                <div id="option-list" class="resource-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="view" id="history-view">
+        <div class="page-heading"><div><p class="eyebrow">Past decisions</p><h1>Selection history</h1></div><p>Past picks gently reduce an option’s future score, keeping repeated decisions varied over time.</p></div>
+        <div id="history-list" class="history-grid"></div>
+    </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/app.js"></script>
+</body>
+</html>

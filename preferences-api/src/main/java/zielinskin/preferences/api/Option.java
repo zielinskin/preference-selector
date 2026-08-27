@@ -1,6 +1,6 @@
 package zielinskin.preferences.api;
 
-import java.util.List;
+import jakarta.validation.constraints.NotNull;
 
-public record Option(Integer id, Integer type, String name) {
+public record Option(Integer id, @NotNull Integer optionTypeId, String name) {
 }

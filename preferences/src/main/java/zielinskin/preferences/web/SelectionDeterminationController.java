@@ -19,7 +19,7 @@ public class SelectionDeterminationController {
     }
 
     @PostMapping("/types/{type}/options/select")
-    public OptionSelectionResult makeSelection(@RequestBody Set<Integer> userIds, @PathVariable Integer type) {
+    public OptionSelectionResult makeSelection(@RequestBody Set<Integer> userIds, @PathVariable("type") String type) {
         return selectionDeterminationService.makeSelection(userIds, type);
     }
 }

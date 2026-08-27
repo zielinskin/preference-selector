@@ -14,18 +14,24 @@ public class SelectionDeterminationServiceImpl implements SelectionDetermination
     private final OptionSelectionResultService optionSelectionResultService;
     private final UserPreferenceService userPreferenceService;
     private final OptionService optionService;
+    private final OptionTypeService optionTypeService;
 
     public SelectionDeterminationServiceImpl(OptionSelectionResultService optionSelectionResultService,
                                              UserPreferenceService userPreferenceService,
-                                             OptionService optionService) {
+                                             OptionService optionService,
+                                             OptionTypeService optionTypeService) {
         this.optionSelectionResultService = optionSelectionResultService;
         this.userPreferenceService = userPreferenceService;
         this.optionService = optionService;
+        this.optionTypeService = optionTypeService;
     }
 
     @Override
-    public OptionSelectionResult makeSelection(Set<Integer> userIds, Integer type) {
-        List<UserPreference> userPreferences = userPreferenceService.findByIds(userIds);
+    public OptionSelectionResult makeSelection(Set<Integer> userIds, String optionTypeName) {
+        Integer optionTypeId = optionTypeService.findByName(optionTypeName)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown option type: " + optionTypeName))
+                .id();
+        List<UserPreference> userPreferences = userPreferenceService.findByUserIds(userIds);
 
         Set<Integer> optionIds = userPreferences.stream()
                 .map(UserPreference::optionId)
@@ -35,7 +41,7 @@ public class SelectionDeterminationServiceImpl implements SelectionDetermination
 
         Set<Integer> optionIdsOfType = options.stream()
                 .filter(option ->
-                        option.type().equals(type))
+                        option.optionTypeId().equals(optionTypeId))
                 .map(Option::id)
                 .collect(Collectors.toSet());
 

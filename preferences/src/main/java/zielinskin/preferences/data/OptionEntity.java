@@ -11,7 +11,9 @@ public class OptionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String name;
-    private Integer type;
+
+    @ManyToOne(optional = false)
+    private OptionTypeEntity optionType;
 
     @OneToMany(
             mappedBy = "option"
@@ -34,12 +36,12 @@ public class OptionEntity {
         this.name = name;
     }
 
-    public Integer getType() {
-        return type;
+    public OptionTypeEntity getOptionType() {
+        return optionType;
     }
 
-    public void setType(Integer type) {
-        this.type = type;
+    public void setOptionType(OptionTypeEntity optionType) {
+        this.optionType = optionType;
     }
 
     public Set<UserPreferenceEntity> getPreferences() {

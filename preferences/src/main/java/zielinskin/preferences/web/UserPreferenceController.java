@@ -9,7 +9,7 @@ import zielinskin.preferences.api.UserPreference;
 import zielinskin.preferences.api.UserPreferenceService;
 
 @RestController
-@RequestMapping("/users/preferences")
+@RequestMapping("/preferences")
 class UserPreferenceController extends AbstractCrudController<UserPreference, Integer, UserPreferenceService> {
     public UserPreferenceController(UserPreferenceService service) {
         super(service);
