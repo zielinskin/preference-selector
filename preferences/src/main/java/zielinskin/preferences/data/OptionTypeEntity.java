@@ -1,11 +1,6 @@
 package zielinskin.preferences.data;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -19,7 +14,7 @@ public class OptionTypeEntity {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @OneToMany(mappedBy = "optionType")
+    @OneToMany(mappedBy = "optionType", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OptionEntity> options = new HashSet<>();
 
     public Integer getId() {
