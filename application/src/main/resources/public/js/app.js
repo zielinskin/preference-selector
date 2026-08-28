@@ -65,13 +65,44 @@ function renderSelectionControls() {
 
 function renderPreferenceForm() {
     const userSelect = $("#preference-user");
-    const optionSelect = $("#preference-option");
+    const typeSelect = $("#preference-type");
     const currentUser = userSelect.value;
-    const currentOption = optionSelect.value;
+    const currentType = typeSelect.value;
     userSelect.innerHTML = '<option value="">Choose a person</option>' + state.users.map(user => `<option value="${user.id}">${escapeHtml(user.name)}</option>`).join("");
-    optionSelect.innerHTML = '<option value="">Choose an option</option>' + state.options.map(option => `<option value="${option.id}">${escapeHtml(option.name)} · ${escapeHtml(optionTypeFor(option)?.name || "Unknown type")}</option>`).join("");
+    typeSelect.innerHTML = '<option value="">Choose an option type</option>' + [...state.optionTypes].sort((a, b) => a.name.localeCompare(b.name)).map(type => `<option value="${type.id}">${escapeHtml(type.name)}</option>`).join("");
     if (state.users.some(user => String(user.id) === currentUser)) userSelect.value = currentUser;
-    if (state.options.some(option => String(option.id) === currentOption)) optionSelect.value = currentOption;
+    if (state.optionTypes.some(type => String(type.id) === currentType)) typeSelect.value = currentType;
+    renderPreferenceOptions();
+}
+
+function renderPreferenceOptions() {
+    const userId = Number($("#preference-user").value);
+    const optionTypeId = Number($("#preference-type").value);
+    const editor = $("#preference-options");
+    const saveButton = $("#save-preferences");
+
+    if (!userId || !optionTypeId) {
+        editor.innerHTML = '<p class="empty-state">Choose a person and option type to edit their preferences.</p>';
+        saveButton.disabled = true;
+        return;
+    }
+
+    const options = state.options
+        .filter(option => option.optionTypeId === optionTypeId)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    if (!options.length) {
+        editor.innerHTML = '<p class="empty-state">This option type does not have any options yet.</p>';
+        saveButton.disabled = true;
+        return;
+    }
+
+    editor.innerHTML = options.map(option => {
+        const preference = state.preferences.find(item => item.userId === userId && item.optionId === option.id);
+        const score = preference?.preferenceValue ?? 5;
+        return `<div class="preference-option-row" data-option-id="${option.id}" data-preference-id="${preference?.id ?? ""}"><span class="preference-option-name">${escapeHtml(option.name)}</span><label class="preference-score">Score <span class="field-hint">0–10</span><input type="number" min="0" max="10" value="${escapeHtml(score)}" required aria-label="Score for ${escapeHtml(option.name)}"></label><label class="check-label"><input class="preference-necessary" type="checkbox" ${preference?.necessary ? "checked" : ""}><span>Must-have</span></label></div>`;
+    }).join("");
+    saveButton.disabled = false;
 }
 
 function renderPreferences() {
@@ -81,7 +112,7 @@ function renderPreferences() {
         .map(preference => {
             const user = byId(state.users, preference.userId);
             const option = byId(state.options, preference.optionId);
-            return `<tr><td>${escapeHtml(user?.name || `User ${preference.userId}`)}</td><td>${escapeHtml(option?.name || `Option ${preference.optionId}`)}</td><td><span class="tag">${escapeHtml(optionTypeFor(option)?.name || "—")}</span></td><td><span class="score">${escapeHtml(preference.preferenceValue)}</span></td><td>${preference.necessary ? '<span class="tag required">Must-have</span>' : '<span class="tag">Flexible</span>'}</td><td><div class="row-actions"><button class="icon-button" data-edit-preference="${preference.id}" aria-label="Edit preference">Edit</button><button class="icon-button" data-delete-preference="${preference.id}" aria-label="Delete preference">Delete</button></div></td></tr>`;
+            return `<tr><td>${escapeHtml(user?.name || `User ${preference.userId}`)}</td><td>${escapeHtml(option?.name || `Option ${preference.optionId}`)}</td><td><span class="tag">${escapeHtml(optionTypeFor(option)?.name || "—")}</span></td><td><span class="score">${escapeHtml(preference.preferenceValue)}</span></td><td>${preference.necessary ? '<span class="tag required">Must-have</span>' : '<span class="tag">Flexible</span>'}</td><td><div class="row-actions"><button class="icon-button" data-delete-preference="${preference.id}" aria-label="Delete preference">Delete</button></div></td></tr>`;
         }).join("")
         : '<tr><td colspan="6" class="empty-state">No preferences yet. Add the first rating above.</td></tr>';
 }
@@ -190,21 +221,33 @@ $("#option-type-form").addEventListener("submit", async event => {
 
 $("#preference-form").addEventListener("submit", async event => {
     event.preventDefault();
+    const userId = Number($("#preference-user").value);
+    const rows = $$(".preference-option-row");
+    const button = $("#save-preferences");
+    if (!userId || !rows.length) return;
+
+    const preferences = rows.map(row => ({
+        id: Number(row.dataset.preferenceId) || null,
+        userId,
+        optionId: Number(row.dataset.optionId),
+        preferenceValue: Number(row.querySelector('input[type="number"]').value),
+        necessary: row.querySelector(".preference-necessary").checked
+    }));
+
+    button.disabled = true;
     try {
-        const id = Number($("#preference-id").value) || null;
-        const body = { id, userId: Number($("#preference-user").value), optionId: Number($("#preference-option").value), preferenceValue: Number($("#preference-value").value), necessary: $("#preference-necessary").checked };
-        await saveResource("/preferences", body, id ? "Preference updated." : "Preference saved.");
-        resetPreferenceForm();
-    } catch (error) { toast(error.message.includes("constraint") ? "That person already has a rating for this option." : error.message, true); }
+        await api("/preferences/bulk", { method: "POST", body: JSON.stringify(preferences) });
+        toast("Preferences saved.");
+        await loadAll();
+    } catch (error) {
+        toast(error.message.includes("constraint") ? "Those preferences conflict with an existing rating." : error.message, true);
+    } finally {
+        button.disabled = false;
+    }
 });
 
-function resetPreferenceForm() {
-    $("#preference-form").reset();
-    $("#preference-id").value = "";
-    $("#preference-value").value = 5;
-    $("#cancel-preference").classList.add("hidden");
-}
-$("#cancel-preference").addEventListener("click", resetPreferenceForm);
+$("#preference-user").addEventListener("change", renderPreferenceOptions);
+$("#preference-type").addEventListener("change", renderPreferenceOptions);
 
 document.addEventListener("click", async event => {
     const nav = event.target.closest("[data-view]");
@@ -215,7 +258,6 @@ document.addEventListener("click", async event => {
     if (action === "editUser") { const user = byId(state.users,id); $("#user-id").value=user.id; $("#user-name").value=user.name; $("#user-name").focus(); }
     if (action === "editOption") { const option=byId(state.options,id); $("#option-id").value=option.id; $("#option-name").value=option.name; $("#option-type").value=option.optionTypeId; $("#option-name").focus(); }
     if (action === "editOptionType") { const type=byId(state.optionTypes,id); $("#option-type-id").value=type.id; $("#option-type-name").value=type.name; $("#option-type-name").focus(); }
-    if (action === "editPreference") { const p=byId(state.preferences,id); $("#preference-id").value=p.id; $("#preference-user").value=p.userId; $("#preference-option").value=p.optionId; $("#preference-value").value=p.preferenceValue; $("#preference-necessary").checked=p.necessary; $("#cancel-preference").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
     if (action.startsWith("delete")) {
         const resource = action.replace("delete", "").toLowerCase();
         const endpoint = { user:"users", option:"options", optiontype:"option-types", preference:"preferences" }[resource];

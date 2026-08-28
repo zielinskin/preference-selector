@@ -63,15 +63,16 @@
     </section>
 
     <section class="view" id="preferences-view">
-        <div class="page-heading"><div><p class="eyebrow">Fine-tune the outcome</p><h1>Preferences</h1></div><p>Score how much each person likes an option. Marking one necessary limits their group choices to shared must-haves.</p></div>
-        <form id="preference-form" class="panel form-strip">
-            <input type="hidden" id="preference-id">
-            <label>Person<select id="preference-user" required></select></label>
-            <label>Option<select id="preference-option" required></select></label>
-            <label>Score <span class="field-hint">0–10</span><input id="preference-value" type="number" min="0" max="10" value="5" required></label>
-            <label class="check-label"><input id="preference-necessary" type="checkbox"><span>Must-have</span></label>
-            <button class="primary-button compact" type="submit">Save preference</button>
-            <button class="text-button hidden" id="cancel-preference" type="button">Cancel</button>
+        <div class="page-heading"><div><p class="eyebrow">Fine-tune the outcome</p><h1>Preferences</h1></div><p>Choose a person and option type, then score every option in that category at once. Marking an option necessary limits group choices to shared must-haves.</p></div>
+        <form id="preference-form" class="panel preference-editor">
+            <div class="preference-filters">
+                <label>Person<select id="preference-user" required></select></label>
+                <label>Option type<select id="preference-type" required></select></label>
+            </div>
+            <div id="preference-options" class="preference-options"></div>
+            <div class="preference-actions">
+                <button class="primary-button compact" id="save-preferences" type="submit" disabled>Save all preferences</button>
+            </div>
         </form>
         <div class="panel table-panel"><div class="table-toolbar"><h2>Everyone’s ratings</h2><span id="preference-count" class="count"></span></div><div class="table-wrap"><table><thead><tr><th>Person</th><th>Option</th><th>Type</th><th>Score</th><th>Required</th><th></th></tr></thead><tbody id="preference-rows"></tbody></table></div></div>
     </section>

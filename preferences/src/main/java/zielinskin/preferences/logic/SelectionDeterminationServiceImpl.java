@@ -6,6 +6,7 @@ import zielinskin.preferences.api.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -47,36 +48,61 @@ public class SelectionDeterminationServiceImpl implements SelectionDetermination
 
         List<OptionSelectionResult> optionSelectionResults = optionSelectionResultService.findByUserIds(userIds);
 
-        Map<Integer, Long> optionFatigue = optionSelectionResults.stream()
-                .filter(optionSelectionResult ->
-                        optionIdsOfType.contains(optionSelectionResult.optionId()))
-                .collect(Collectors.groupingBy(OptionSelectionResult::optionId, Collectors.counting()));
-
-        Map<Integer, Integer> optionPreferenceTotal = userPreferences.stream()
-                .collect(Collectors.groupingBy(UserPreference::optionId, Collectors.summingInt(UserPreference::preferenceValue)));
-
-        Set<Integer> necessaryOptions = userPreferences.stream()
+        Map<Integer, Set<Integer>> necessaryOptionsByUser = userPreferences.stream()
                 .filter(UserPreference::necessary)
-                .map(UserPreference::optionId)
-                .collect(Collectors.toSet());
+                .collect(
+                        Collectors.groupingBy(UserPreference::userId,
+                                Collectors.mapping(
+                                        UserPreference::optionId,
+                                        Collectors.toSet())));
 
-        Set<Integer> validOptions;
-        if(!necessaryOptions.isEmpty()) {
-            validOptions = optionIdsOfType.stream()
-                    .filter(necessaryOptions::contains)
-                    .collect(Collectors.toSet());
-        } else {
-            validOptions = optionIdsOfType;
-        }
+        Map<Integer, Long> optionFatigue = optionSelectionResults.stream()
+                .flatMap(result -> result.userIds().stream()
+                        .filter(id -> Optional.ofNullable(necessaryOptionsByUser.get(id))
+                                .map(opIds ->
+                                        !opIds.contains(result.optionId()))
+                                .orElse(true))
+                        .map(id -> new UserToResult(id, result)))
+                .collect(Collectors.groupingBy(userToResult ->
+                        userToResult.result.optionId(), Collectors.counting()));
+
+        Map<Integer, Integer> userPreferenceTotal = userPreferences.stream()
+                .collect(Collectors.groupingBy(UserPreference::userId,
+                        Collectors.summingInt(UserPreference::preferenceValue)));
+
+        Map<Integer, Double> userPreferenceMultipliers = userPreferenceTotal.entrySet().stream()
+                .filter(entry -> entry.getValue() != null && entry.getValue() > 0)
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> 20d / entry.getValue()));
+
+        Map<Integer, Double> optionPreferenceTotal = userPreferences.stream()
+                .collect(Collectors.groupingBy(UserPreference::optionId,
+                        Collectors.summingDouble(userPreference -> {
+                            Integer preferenceValue = userPreference.preferenceValue();
+                            double multiplierBaseValue = Optional.ofNullable(userPreferenceMultipliers.get(userPreference.userId())).
+                                    orElse(1d);
+                            Boolean optionIsNecessary = Optional.ofNullable(necessaryOptionsByUser.get(userPreference.userId()))
+                                    .map(necOpIds ->
+                                            necOpIds.contains(userPreference.optionId()))
+                                    .orElse(false);
+                            double multiplierValue;
+                            if(optionIsNecessary) {
+                                multiplierValue = Math.min(2d, multiplierBaseValue);
+                            } else {
+                                multiplierValue = Math.min(1d, multiplierBaseValue);
+                            }
+                            return multiplierValue * preferenceValue;
+                        })));
 
         Integer preferredOptionId = null;
-        Long currentPreference = null;
+        Double currentPreference = null;
 
-        for (Integer optionId : validOptions) {
-            Integer preference = optionPreferenceTotal.getOrDefault(optionId, 0);
+        for (Integer optionId : optionIdsOfType) {
+            Double preference = optionPreferenceTotal.getOrDefault(optionId, 0d);
             Long fatigue = optionFatigue.getOrDefault(optionId, 0L) + 1;
 
-            long newPreference = preference / fatigue;
+            double newPreference = preference / fatigue;
 
             if (currentPreference == null || newPreference > currentPreference) {
                 currentPreference = newPreference;
@@ -93,4 +119,6 @@ public class SelectionDeterminationServiceImpl implements SelectionDetermination
 
         return result;
     }
+
+    private record UserToResult(Integer userId, OptionSelectionResult result){}
 }
