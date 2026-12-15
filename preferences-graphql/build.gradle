@@ -1,0 +1,4 @@
+dependencies {
+    implementation project(':preferences-data')
+    implementation 'org.springframework.boot:spring-boot-starter-graphql'
+}

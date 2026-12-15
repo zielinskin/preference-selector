@@ -1,0 +1,8 @@
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    api 'jakarta.persistence:jakarta.persistence-api'
+    api 'org.springframework.data:spring-data-jpa'
+}

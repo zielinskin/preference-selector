@@ -2,12 +2,13 @@ apply plugin: 'org.springframework.boot'
 
 dependencies {
     implementation project(":preferences")
+    implementation project(":preferences-graphql")
 
     // OPTIONAL: add in form based security
     // implementation project(":security")
 
     //open api
-    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0"
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 
     //jsp
     //todo: why can't this be a providedRuntime or runtimeOnly?

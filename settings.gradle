@@ -5,3 +5,5 @@ include 'security'
 
 include 'preferences'
 include 'preferences-api'
+include 'preferences-data'
+include 'preferences-graphql'
