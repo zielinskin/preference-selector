@@ -21,16 +21,9 @@ class OptionQueryController {
 
     @QueryMapping
     Map<String, Object> option(@Argument("id") int id, DataFetchingEnvironment environment) {
-        var fields = environment.getSelectionSet().getImmediateFields();
-        Set<String> optionFields = fields.stream()
-                .map(SelectedField::getName)
+        Set<String> fields = environment.getSelectionSet().getFields().stream()
+                .map(SelectedField::getQualifiedName)
                 .collect(Collectors.toSet());
-        Set<String> typeFields = fields.stream()
-                .filter(field -> field.getName().equals("optionType"))
-                .flatMap(field -> field.getSelectionSet().getImmediateFields().stream())
-                .map(SelectedField::getName)
-                .collect(Collectors.toSet());
-
-        return repository.findById(id, optionFields, typeFields).orElse(null);
+        return repository.findById(id, fields).orElse(null);
     }
 }

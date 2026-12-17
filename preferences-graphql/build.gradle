@@ -1,4 +1,12 @@
 dependencies {
     implementation project(':preferences-data')
     implementation 'org.springframework.boot:spring-boot-starter-graphql'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'com.h2database:h2'
+}
+
+test {
+    useJUnitPlatform()
 }

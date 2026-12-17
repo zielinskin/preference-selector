@@ -8,9 +8,25 @@ type Option {
     name: String
     optionTypeId: Int!
     optionType: OptionType!
+    preferences: [UserPreference!]!
 }
 
 type OptionType {
     id: Int!
     name: String!
+}
+
+type UserPreference {
+    id: Int!
+    userId: Int!
+    user: User!
+    optionId: Int!
+    preferenceValue: Int
+    necessary: Boolean
+}
+
+type User {
+    id: Int!
+    name: String
+    preferences: [UserPreference!]!
 }
